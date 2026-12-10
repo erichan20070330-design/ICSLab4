@@ -22,6 +22,45 @@ int is_mul(int M, int N, int A[N][M], int B[M][N], int C[N][N]);
 char mul_submit_desc[] = "Multiply submission";
 void mul_submit(int M, int N, int A[N][M], int B[M][N], int C[N][N])
 {
+    int i, j, k, r, c;
+    int sum[3][4];
+    int a0, a1, a2, b0;
+
+    for (i = 0; i < N; i += 3) {
+        for (j = 0; j < N; j += 4) {
+
+            // 初始化累加变量
+            for (r = 0; r < 3; r++) {
+                for (c = 0; c < 4; c++) {
+                    sum[r][c] = 0;
+                }
+            }
+
+            for (k = 0; k < M; k++) {
+
+                // 提前读取A中的三个元素
+                a0 = A[i][k];
+                a1 = i + 1 < N ? A[i + 1][k] : 0;
+                a2 = i + 2 < N ? A[i + 2][k] : 0;
+
+                // 连续读取B，完成外积累加
+                for (c = 0; c < 4 && j + c < N; c++) {
+                    b0 = B[k][j + c];
+
+                    sum[0][c] += a0 * b0;
+                    sum[1][c] += a1 * b0;
+                    sum[2][c] += a2 * b0;
+                }
+            }
+
+            // 统一写入结果矩阵
+            for (r = 0; r < 3 && i + r < N; r++) {
+                for (c = 0; c < 4 && j + c < N; c++) {
+                    C[i + r][j + c] = sum[r][c];
+                }
+            }
+        }
+    }
 }
 
 /*
